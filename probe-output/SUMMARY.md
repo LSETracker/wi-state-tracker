@@ -1,0 +1,26 @@
+# Probe summary
+
+- **bill_ab105**: HTTP 200, 7760 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/proposals/reg/asm/bill/ab105.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "status": "str", "cites": ["list of 2", "str"], "biennium": "int", "description": "str", "doctype": "str", "pretty_doctype": "str", "house": "str", "keywords": ["list of 14", "str"], "node_type": "str", "modify_date": "str", "internal_timestamp": "str", "relating_clause": "str", "renditions": ["list of 1", "str"], "authoring_legislators": ["list of 3", {"id": "int", "profile_id": "int", "name": "str", "biennium": "int", "house": "str", "district": "str", "party": "str", "ap_cite": "str", "cite": "str", "url": "str"}], "related_legislators": ["list of 15", {"id": "int", "profile_id": "int", "name": "str", "biennium": "int", "house": "str", "district": "str", "party": "str", "ap_cite": "str", "cite": "str", "url": "str"}], "related_legislative_items": ["list of 1", {"id": "int", "name": "str", "title": "str", "biennium": "int", "session": "str", "house": "str", "kind": "str", "cite": "str", "searchable_title": "str"}], "proposal_info": {"number": "int", "house": "str", "name": "str", "long_name": "str", "kind": "str", "session": "str", "proptype": "str"}, "children": ["list of 41", "str"]}`
+- **assembly_votes_list**: HTTP 200, 11778 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/related/votes/assembly.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "biennium": "int", "doctype": "str", "pretty_doctype": "str", "node_type": "str", "modify_date": "str", "internal_timestamp": "str", "children": ["list of 302", "str"]}`
+- **assembly_vote_34**: HTTP 200, 30015 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0034.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "status": "str", "cites": ["list of 1", "str"], "biennium": "int", "content": "str", "html_content": "str", "description": "str", "doctype": "str", "pretty_doctype": "str", "house": "str", "keywords": ["list of 1", "str"], "node_type": "str", "number": "int", "modify_date": "str", "internal_timestamp": "str", "related_to": ["list of 1", "str"], "related_legislative_items": ["list of 1", {"id": "int", "name": "str", "title": "str", "biennium": "int", "session": "str", "house": "str", "kind": "str", "cite": "str", "searchable_title": "str"}], "proposal_info": {"number": "int", "house": "str", "name": "str", "long_name": "str", "kind": "str", "session": "str", "proptype": "str"}}`
+- **senate_votes_list**: HTTP 200, 9656 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/related/votes/senate.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "biennium": "int", "doctype": "str", "pretty_doctype": "str", "node_type": "str", "modify_date": "str", "internal_timestamp": "str", "children": ["list of 260", "str"]}`
+- **jfc_committee**: HTTP 200, 635 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/committees/joint/2920.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "cites": ["list of 1", "str"], "biennium": "int", "content": "str", "doctype": "str", "pretty_doctype": "str", "node_type": "str", "number": "int", "modify_date": "str", "related_committees": ["list of 1", {"id": "int", "biennium": "int", "name": "str", "cite": "str", "committee_type": "str", "searchable_name": "str", "url": "str"}]}`
+- **jfc_2023_motions**: HTTP 404 (https://docs.legis.wisconsin.gov/document/committee/2640.json)
+- **assembly_committees**: HTTP 200, 1835 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/committees/assembly.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "biennium": "int", "doctype": "str", "pretty_doctype": "str", "node_type": "str", "modify_date": "str", "internal_timestamp": "str", "children": ["list of 46", "str"]}`
+- **assembly_legislators**: HTTP 200, 3684 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/legislators/assembly.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "biennium": "int", "doctype": "str", "pretty_doctype": "str", "house": "str", "node_type": "str", "modify_date": "str", "internal_timestamp": "str", "children": ["list of 99", "str"]}`
+- **acts_2025**: HTTP 200, 6324 bytes, application/json; charset=utf-8 (https://docs.legis.wisconsin.gov/2025/related/acts.json)
+  - structure: `{"path": "str", "pretty_path": "str", "name": "str", "cites": ["list of 1", "str"], "biennium": "int", "doctype": "str", "pretty_doctype": "str", "node_type": "str", "internal_timestamp": "str", "children": ["list of 247", "str"]}`
+- **openbook_home**: SKIPPED, robots.txt disallows (https://openbook.wi.gov/Default.aspx)
+
+## Vote table self-check (assembly vote 34)
+- summary line from JSON: `Ayes 69, Noes 22, Paired 2 - Assembly vote  PASSAGE - AB105: 2025 Regular Session Assembly Bill 105`
+- members parsed: 97
+- marks per column (column index: count): {2: 6, 1: 22, 0: 69}
+- sample rows: [('ALLEN', 'R', ['', '', 'x']), ('ANDERSON', 'D', ['', 'N', '']), ('ANDRACA', 'D', ['Y', '', '']), ('ARMSTRONG', 'R', ['Y', '', '']), ('ARNEY', 'D', ['', 'N', ''])]
