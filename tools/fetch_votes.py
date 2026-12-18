@@ -44,26 +44,46 @@ def allowed(url):
     return True if rp is None else rp.can_fetch(UA, url)
 
 
+class Halt(Exception):
+    pass
+
+
+fails_in_a_row = 0
+MAX_FAILS = 6
+
+
 def get_json(url):
+    global fails_in_a_row
     if not allowed(url):
         errors.append("robots.txt disallows " + url)
         return None
-    for attempt in range(4):
+    last = ""
+    for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 data = json.loads(r.read())
+            fails_in_a_row = 0
             time.sleep(DELAY)
             return data
         except urllib.error.HTTPError as e:
             if e.code == 404:
+                fails_in_a_row = 0
                 time.sleep(DELAY)
                 return None
-            wait = 5 * (attempt + 1)
-        except Exception:
-            wait = 5 * (attempt + 1)
-        time.sleep(wait)
-    errors.append("failed after retries: " + url)
+            try:
+                body = e.read(200).decode("utf-8", "replace").replace("\n", " ").strip()
+            except Exception:
+                body = ""
+            last = "HTTP %s retry-after=%s server=%s body=%s" % (e.code, e.headers.get("Retry-After"), e.headers.get("Server"), body)
+        except Exception as e:
+            last = type(e).__name__ + ": " + str(e)[:150]
+        time.sleep(5)
+    errors.append("failed (%s): %s" % (last, url))
+    fails_in_a_row += 1
+    if fails_in_a_row >= MAX_FAILS:
+        errors.append("stopped early: %d requests in a row failed, so the server is refusing us" % MAX_FAILS)
+        raise Halt()
     return None
 
 
@@ -170,15 +190,14 @@ def parse_vote(v, session, house):
     }
 
 
-def main():
-    os.makedirs(DATA + "/votes", exist_ok=True)
-    only = sys.argv[1:]  # optional: limit e.g. "2025"
-    summary = {}
-    fetched = 0
+fetched = 0
+
+
+def run_sessions(only):
+    global fetched
     for session in SESSIONS:
         if only and str(session) not in only:
             continue
-        rows = []
         for house in HOUSES:
             lst = get_json("%s/%d/related/votes/%s.json" % (BASE, session, house))
             if not lst:
@@ -190,7 +209,6 @@ def main():
                 fpath = "%s/votes/%s.json" % (DATA, vid)
                 recent = idx >= len(kids) - REFRESH_LAST
                 if os.path.exists(fpath) and not recent:
-                    rows.append(json.load(open(fpath)))
                     continue
                 if time.time() - START > MAX_MINUTES * 60:
                     if not errors or errors[-1] != "time budget reached, rerun to continue":
@@ -198,38 +216,45 @@ def main():
                     continue
                 v = get_json(BASE + path + ".json")
                 if not v:
-                    if os.path.exists(fpath):
-                        rows.append(json.load(open(fpath)))
                     continue
                 rec = parse_vote(v, session, house)
                 json.dump(rec, open(fpath, "w"), separators=(",", ":"))
-                rows.append(rec)
                 fetched += 1
                 if fetched % 50 == 0:
                     print("fetched", fetched, "so far", flush=True)
-        slim = []
-        for r in rows:
-            s = {k: r[k] for k in r if k != "members"}
-            slim.append(s)
+
+
+def finish():
+    """Build the site's lists from the per-vote files on disk, so partial runs never lose data."""
+    by_session = {}
+    for name in sorted(os.listdir(DATA + "/votes")):
+        if not name.endswith(".json"):
+            continue
+        r = json.load(open(DATA + "/votes/" + name))
+        by_session.setdefault(r["session"], []).append({k: r[k] for k in r if k != "members"})
+    summary = {}
+    for session, slim in by_session.items():
         slim.sort(key=lambda r: ((r.get("date") or r.get("posted") or ""), r["house"], r["number"] or 0), reverse=True)
         json.dump({"session": session, "votes": slim}, open("%s/votes-%d.json" % (DATA, session), "w"), separators=(",", ":"))
         summary[str(session)] = {"votes": len(slim), "count_mismatch": sum(1 for r in slim if not r["ok"])}
         print("session", session, summary[str(session)], flush=True)
-
-    if only:
-        idx_path = DATA + "/index.json"
-        old = json.load(open(idx_path)) if os.path.exists(idx_path) else {"sessions": {}}
-        old["sessions"].update(summary)
-        summary = old["sessions"]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    json.dump({"updated": now, "sessions": summary}, open(DATA + "/index.json", "w"), indent=1)
+    if summary:
+        json.dump({"updated": now, "sessions": summary}, open(DATA + "/index.json", "w"), indent=1)
     json.dump({"updated": now, "fetched_this_run": fetched, "problems": errors[:50]}, open(DATA + "/status.json", "w"), indent=1)
     print("done. fetched", fetched, "problems", len(errors))
-    if errors:
-        print("\n".join(errors[:20]))
-    # Fail only if nothing usable came out at all
-    if not summary or all(s["votes"] == 0 for s in summary.values()):
-        sys.exit(1)
+    for e in errors[:20]:
+        print(e)
+
+
+def main():
+    os.makedirs(DATA + "/votes", exist_ok=True)
+    only = sys.argv[1:]  # optional: limit e.g. "2025"
+    try:
+        run_sessions(only)
+    except Halt:
+        pass
+    finish()
 
 
 if __name__ == "__main__":

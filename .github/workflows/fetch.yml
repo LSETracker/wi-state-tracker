@@ -23,6 +23,7 @@ jobs:
         env:
           MAX_MINUTES: "100"
       - name: Save data to the repo
+        if: always()
         run: |
           git config user.name "wi-state-tracker-bot"
           git config user.email "lsetracker@yahoo.com"
