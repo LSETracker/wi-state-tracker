@@ -21,6 +21,8 @@ PREFIX = {"assembly": "av", "senate": "sv"}
 DELAY = 1.5
 REFRESH_LAST = 20
 DATA = "data"
+MAX_MINUTES = float(os.environ.get("MAX_MINUTES", "100"))
+START = time.time()
 
 _robots = {}
 errors = []
@@ -189,6 +191,10 @@ def main():
                 recent = idx >= len(kids) - REFRESH_LAST
                 if os.path.exists(fpath) and not recent:
                     rows.append(json.load(open(fpath)))
+                    continue
+                if time.time() - START > MAX_MINUTES * 60:
+                    if not errors or errors[-1] != "time budget reached, rerun to continue":
+                        errors.append("time budget reached, rerun to continue")
                     continue
                 v = get_json(BASE + path + ".json")
                 if not v:

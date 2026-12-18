@@ -20,6 +20,8 @@ jobs:
           python-version: "3.12"
       - run: pip install beautifulsoup4
       - run: python tools/fetch_votes.py
+        env:
+          MAX_MINUTES: "100"
       - name: Save data to the repo
         run: |
           git config user.name "wi-state-tracker-bot"
