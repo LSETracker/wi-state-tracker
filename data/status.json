@@ -1,0 +1,30 @@
+{
+ "updated": "2026-12-18 11:47 UTC",
+ "fetched_this_run": 5,
+ "problems": [
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0006.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0007.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0008.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0009.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0010.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0011.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0012.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0013.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0014.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0015.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0016.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0017.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0018.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0019.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0020.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0021.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0022.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0023.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0024.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0025.json",
+  "time budget reached, rerun to continue",
+  "failed after retries: https://docs.legis.wisconsin.gov/2025/related/votes/senate.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2023/related/votes/assembly.json",
+  "failed after retries: https://docs.legis.wisconsin.gov/2023/related/votes/senate.json"
+ ]
+}
