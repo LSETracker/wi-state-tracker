@@ -24,3 +24,10 @@ jobs:
           path: "."
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait, then retry deploy once
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Retry deploy
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4

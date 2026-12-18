@@ -21,6 +21,7 @@ PREFIX = {"assembly": "av", "senate": "sv"}
 DELAY = 1.5
 REFRESH_LAST = 20
 DATA = "data"
+PARSER = {"assembly": 1, "senate": 2}
 MAX_MINUTES = float(os.environ.get("MAX_MINUTES", "100"))
 START = time.time()
 
@@ -92,7 +93,48 @@ def num(pattern, text):
     return int(m.group(1)) if m else None
 
 
-def parse_vote(v, session, house):
+
+def load_roster(session, house):
+    """Map LAST NAME (upper case) to party letter for one chamber, cached on disk."""
+    path = "%s/roster-%d-%s.json" % (DATA, session, house)
+    if os.path.exists(path):
+        return json.load(open(path))
+    lst = get_json("%s/%d/legislators/%s.json" % (BASE, session, house))
+    roster = {}
+    if lst:
+        for kid in lst.get("children") or []:
+            pid = kid.rsplit("/", 1)[-1]
+            rec = get_json(BASE + kid + ".json")
+            if not rec:
+                continue
+            for r in rec.get("related_legislators") or []:
+                if str(r.get("profile_id")) == pid:
+                    nm = re.sub(r"^(Senator|Representative)\s+", "", r.get("name") or "").strip().upper()
+                    pt = (r.get("party") or "")[:1].upper()
+                    roster[nm] = "" if nm in roster else pt
+    if roster:
+        json.dump(roster, open(path, "w"), indent=0)
+    return roster
+
+
+def parse_senate_names(soup, roster):
+    """Senate pages list last names under AYES / NAYS / NOT VOTING headings."""
+    members = []
+    codes = (("AYES", "A"), ("NAYS", "N"), ("NOES", "N"), ("NOT VOTING", "NV"))
+    for td in soup.find_all("td", class_="vote-count"):
+        label = td.get_text(" ", strip=True).upper()
+        code = next((c for k, c in codes if label.startswith(k)), None)
+        nxt = td.find_next_sibling("td")
+        if not code or not nxt:
+            continue
+        for cell in nxt.select("table.senate-names td"):
+            name = cell.get_text(" ", strip=True)
+            if name:
+                members.append([name.title(), roster.get(name.upper(), ""), code])
+    return members
+
+
+def parse_vote(v, session, house, roster=None):
     html = v.get("html_content") or ""
     soup = BeautifulSoup(html, "html.parser")
     for s in soup("style"):
@@ -136,7 +178,9 @@ def parse_vote(v, session, house):
     members = []
     table = soup.find("table")
     labels = ["A", "N", "NV"]
-    if table:
+    if soup.find("td", class_="vote-count"):
+        members = parse_senate_names(soup, roster or {})
+    elif table:
         ths = [th.get_text(strip=True) for th in table.find_all("th")]
         if len(ths) >= 3 and all(ths[i] for i in range(3)):
             labels = ths[:3]
@@ -186,6 +230,7 @@ def parse_vote(v, session, house):
         "ok": ok,
         "bill_url": (BASE + "/document/" + rel) if rel else None,
         "source": "%s/%s/related/votes/%s/%s%04d" % (BASE, session, house, PREFIX[house], int(num_ or 0)),
+        "parser": PARSER[house],
         "members": members,
     }
 
@@ -199,6 +244,7 @@ def run_sessions(only):
         if only and str(session) not in only:
             continue
         for house in HOUSES:
+            roster = load_roster(session, house) if house == "senate" else None
             lst = get_json("%s/%d/related/votes/%s.json" % (BASE, session, house))
             if not lst:
                 continue
@@ -209,7 +255,11 @@ def run_sessions(only):
                 fpath = "%s/votes/%s.json" % (DATA, vid)
                 recent = idx >= len(kids) - REFRESH_LAST
                 if os.path.exists(fpath) and not recent:
-                    continue
+                    try:
+                        if json.load(open(fpath)).get("parser", 1) >= PARSER[house]:
+                            continue
+                    except Exception:
+                        pass
                 if time.time() - START > MAX_MINUTES * 60:
                     if not errors or errors[-1] != "time budget reached, rerun to continue":
                         errors.append("time budget reached, rerun to continue")
@@ -217,7 +267,7 @@ def run_sessions(only):
                 v = get_json(BASE + path + ".json")
                 if not v:
                     continue
-                rec = parse_vote(v, session, house)
+                rec = parse_vote(v, session, house, roster)
                 json.dump(rec, open(fpath, "w"), separators=(",", ":"))
                 fetched += 1
                 if fetched % 50 == 0:
