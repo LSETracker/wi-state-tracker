@@ -18,8 +18,8 @@ UA = "WI-State-Tracker (contact: lsetracker@yahoo.com)"
 SESSIONS = [2025, 2023]
 HOUSES = ["assembly", "senate"]
 PREFIX = {"assembly": "av", "senate": "sv"}
-DELAY = 1.5
-REFRESH_LAST = 20
+DELAY = 2.5
+REFRESH_LAST = 5
 DATA = "data"
 PARSER = {"assembly": 1, "senate": 2}
 MAX_MINUTES = float(os.environ.get("MAX_MINUTES", "100"))
@@ -51,10 +51,13 @@ class Halt(Exception):
 
 fails_in_a_row = 0
 MAX_FAILS = 6
+pauses = 0
+MAX_PAUSES = 2
+PAUSE_SECONDS = 600
 
 
 def get_json(url):
-    global fails_in_a_row
+    global fails_in_a_row, pauses
     if not allowed(url):
         errors.append("robots.txt disallows " + url)
         return None
@@ -83,8 +86,15 @@ def get_json(url):
     errors.append("failed (%s): %s" % (last, url))
     fails_in_a_row += 1
     if fails_in_a_row >= MAX_FAILS:
-        errors.append("stopped early: %d requests in a row failed, so the server is refusing us" % MAX_FAILS)
-        raise Halt()
+        if pauses < MAX_PAUSES:
+            pauses += 1
+            errors.append("server not answering, pausing %d minutes (pause %d of %d)" % (PAUSE_SECONDS // 60, pauses, MAX_PAUSES))
+            print(errors[-1], flush=True)
+            time.sleep(PAUSE_SECONDS)
+            fails_in_a_row = 0
+        else:
+            errors.append("stopped early: the server kept refusing us after %d pauses" % MAX_PAUSES)
+            raise Halt()
     return None
 
 
