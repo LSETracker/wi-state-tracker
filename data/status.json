@@ -1,13 +1,11 @@
 {
- "updated": "2026-12-23 16:50 UTC",
- "fetched_this_run": 2,
+ "updated": "2026-12-24 16:34 UTC",
+ "fetched_this_run": 3,
  "problems": [
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0300.json",
   "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0301.json",
   "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0302.json",
   "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate.json",
   "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/assembly.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate.json",
-  "server not answering, pausing 10 minutes (pause 1 of 2)"
+  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate.json"
  ]
 }
