@@ -1,18 +1,13 @@
 {
- "updated": "2026-12-29 17:33 UTC",
- "fetched_this_run": 1,
+ "updated": "2026-12-30 17:16 UTC",
+ "fetched_this_run": 2,
  "problems": [
-  "failed (TimeoutError: The read operation timed out): https://docs.legis.wisconsin.gov/2025/related/votes/assembly.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate/sv0257.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate/sv0258.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate/sv0259.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate/sv0260.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate/sv0261.json",
+  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0300.json",
+  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0301.json",
+  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/assembly/av0302.json",
+  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2025/related/votes/senate.json",
   "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/assembly.json",
-  "server not answering, pausing 10 minutes (pause 1 of 2)",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate/sv0365.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate/sv0366.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate/sv0367.json",
-  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate/sv0368.json"
+  "failed (URLError: <urlopen error timed out>): https://docs.legis.wisconsin.gov/2023/related/votes/senate.json",
+  "server not answering, pausing 10 minutes (pause 1 of 2)"
  ]
 }
